@@ -13,7 +13,7 @@
 
 #### 3. How to solve it/what is the approach of this paper ?
 
-- Introduce Wasserstein as Distance loss when taking co-occurrence into account. 
+- Introduce Wasserstein as Distance loss when taking co-occurrence into account, which can fill the gap by KL-distance. 
 - Not only the problem of distance measure but also in order to incorporate more information, this research uses the external information from ConceptNet. 
 - Because relation in ConceptNet like "IsA" is asymmetric, so it model relations in ConceptNet with KL-distance. 
 
