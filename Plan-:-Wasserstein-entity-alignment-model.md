@@ -1,33 +1,58 @@
-#### 1. What is the task tackled in this paper? 
+#### 1. What is the task tackled in this paper?
 
-- entity alignment
+- Entity alignment
 
-#### 2. What is the research question in this paper? 
+#### 2. What is the research question in this paper?
 
-- Previous work can only use the alignment information of two-graphs,  cannot make full use of multi-graphs(>2). 
-
-- High cost when aligning between N graphs in previous work, in which order is O(N!). 
+- Previous work has too hard constraints on the tranformation mapping. 
+- Previous work can only use the alignment information of two-graphs, cannot make full use of multi-graphs(>2).
+- High cost when aligning between N graphs in previous work, in which order is O(N!).
 
 #### 3. How to solve it/what is the approach of this paper?
 
-- Use relational inference model to train embeddings of N knowledge graphs. Each of them can be regarded as an empirical distribution on its own probability space. 
+- The framework of model is still be a joint model of two parts : 
 
-- Calculate barycenter of the N empirical distributions with the supervision information by seed alignment entities.
+  - relational inference model : Regard as a controlled variable. We will use TransE. 
+  - Alignment model : replace hard constraints, such as linear transformation and translation constraints, with soft constraints - wasserstein metric. 
 
-- Predict alignment entities based on transformation cost between target KGs and  barycenter. 
+- The Wasserstein transport mapping space $T\in \mathbb{R}^{m*n}$  between two graph embedding spaces $X=(x_1,...,x_m)\in \Omega^m,Y=(y_1,...,y_n)\in \Omega^n$ should have two constraint conditions:
 
-#### 4.  Summary & Questions
+  - The mapping should be continuous for distance under its space metric.
 
-##### 1) Summary
+    (Should be continuous mapping between two spaces, maybe homeomorphism?)
 
-- It's a pipeline model, because alignment loss is independent of relational inference loss. 
+- Train:
 
-- I think using the first motivation(in section2) as the motivation is better than high computation cost.
+  - Wasserstein metric between **two graphs** with alignment pair $(x_i,y_j)$
 
-##### 2) Questions
+    - Simplily take wasserstein distance as loss function. 
 
-- How to alignment entities between one knowledge embedding space and barycenter?  -> I will try to design a plan to solve this question before the end of today. 
+    - The transport value of alignment entities should be: 
 
-- **Just an opinion:** I think it may be unsatisfactory using Wasserstein distance as alignment loss function. Because it has no constraint on embedding space. 
+      $T(x_i, y_j)=\sum_k^n T(x_i, y_k)$ 		$ (x_i\in \mathbb{R}^{m}, y_j\in \mathbb{R}^{n})$
 
--  Anyway, The next step is to do an experiment to verify the effect. 
+  - Wasserstein metric among **k graphs** with alignment list $(x_{i_1}^1,...,x_{i_k}^k)$: 
+
+    - Calculate the Wasserstein barycenter $S\in \Omega^x$ of n graph embedding spaces firstly.
+    - Each entity in alignment list $(x_{i_1}^1,...,x_{i_k}^k)$ has a coresponding distribution $P_{i_j}^j$ which is the $i_j$-th row of transport mapping matrix between graph embedding space $X^j$ and barycenter $S$. We note it as $(P_{i_1}^1,...,P_{i_k}^k)$.  We need all the distributions in this list to be same. 
+
+
+- Predict:
+
+  Predict in the way we trained it on different problems (Two graphs and N-graphs). 
+
+  ​
+
+#### 4. Summary & Questions
+
+##### 1) Questions
+
+- How do you think about this plan, enve it's only theoritcal and not concret now. 
+- **Just an opinion:** I think it may be unsatisfactory using Wasserstein distance as alignment loss function. Because it only has very weak constraint on embedding space.
+
+##### 2) Summary
+
+- It's a joint model, because alignment loss is related to relational inference loss.
+- I think using the first and second items (in section2) as motivations is better than high computation cost deficiency.
+- Anyway, The next step is to find the optimization method and do an experiment to verify the effect. 
+
